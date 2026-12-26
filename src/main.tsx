@@ -256,9 +256,9 @@ function App() {
                 )}
               </button>
             ) : (
-              <a className="rostercard" href="/files/roster-1220-1226.pdf" target="_blank" rel="noreferrer">
-                <span className="rc-head"><span className="rc-title">本周班表</span><span className="rc-range">12月20日 – 12月26日</span><span className="rc-open">打开完整 PDF ›</span></span>
-                <span className="rc-imgwrap"><img src="/files/roster-1220-1226.jpg" alt="12月20日至12月26日班表预览" loading="lazy" /></span>
+              <a className="rostercard" href="/files/roster-1227-0102.pdf" target="_blank" rel="noreferrer">
+                <span className="rc-head"><span className="rc-title">本周班表</span><span className="rc-range">12月27日 – 1月2日</span><span className="rc-open">打开完整 PDF ›</span></span>
+                <span className="rc-imgwrap"><img src="/files/roster-1227-0102.jpg" alt="12月27日至1月2日班表预览" loading="lazy" /></span>
                 <span className="rc-hint">点开可看完整班表（PDF）</span>
               </a>
             )}
