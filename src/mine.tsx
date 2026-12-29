@@ -410,17 +410,10 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
                 })}>＋ 添加一天</button>
             <button type="button" className="mine-primary" disabled={mgrBusy} onClick={saveShows}>{mgrBusy ? '保存中…' : '保存场次'}</button>
             <div className="mgr-sub">更换首页班表 PDF</div>
-            <div className="mgr-note">{pdfMeta && pdfMeta.hasPdf ? `当前 PDF：${pdfMeta.label || '班表'}（${pdfMeta.updatedBy || ''} 上传）` : '当前使用网站内置 PDF，尚未上传过。'}</div>
+            <div className="mgr-note">{pdfMeta && pdfMeta.hasPdf ? `当前 PDF：${pdfMeta.label || '班表'}` : '当前使用网站内置 PDF，尚未上传过。'}</div>
             <input className="mine-input" value={pdfLabel} placeholder="标注，如：11月22日 – 11月28日" onChange={e => setPdfLabel(e.target.value)} />
             <input type="file" accept="application/pdf" className="mgr-file" onChange={pickPdf} />
             <button type="button" className="mine-primary" disabled={mgrBusy || !pdfB64} onClick={uploadPdf}>{mgrBusy ? '上传中…' : '上传并替换首页 PDF'}</button>
-            {session.username === 'qiqi' && (<>
-            <div className="mgr-sub">日报导入（故障记录）</div>
-            <div className="mgr-note">粘贴助手整理好的日报数据后导入；已有记录不会被覆盖。</div>
-            <textarea className="mine-input mgr-import" rows={4} value={impText} placeholder="在此粘贴日报数据" onChange={e => setImpText(e.target.value)} />
-            <button type="button" className="mine-primary" disabled={mgrBusy || !impText.trim()} onClick={doImport}>{mgrBusy ? '导入中…' : '导入日报'}</button>
-            {impResult && <div className="mgr-note">{impResult}</div>}
-            </>)}
           </div>
         </>
       )}

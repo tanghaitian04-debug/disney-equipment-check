@@ -15,7 +15,7 @@ export const ACCOUNTS = [
   ['yanguohao', '闫国豪'], ['chenjun', '陈军'], ['liuweiwei', '刘伟伟'],
   ['tanghaitian', '唐海添'], ['nieguobiao', '聂国标'], ['lidongxu', '李东绪'],
   ['zhaoguohua', '赵国华'], ['luoguangrong', '罗光荣'], ['zhangyu', '张禹'],
-  ['chencai', '陈财'], ['zhangyunxiang', '张云翔'],
+  ['chencai', '陈财'], ['zhangyunxiang', '张云翔'], ['review', '测试账号'],
 ].map(([username, name]) => ({ username, name }));
 export const MANAGER_ACCOUNTS = [
   ['amao', 'Amao'], ['claire', 'CLAIRE'], ['sharon', 'Sharon'], ['qiqi', 'NTS'],
