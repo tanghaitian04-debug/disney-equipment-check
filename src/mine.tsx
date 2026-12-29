@@ -395,11 +395,13 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
             <input type="file" accept="application/pdf" className="mgr-file" onChange={pickPdf} />
             <button type="button" className="mine-primary" disabled={mgrBusy || !pdfB64} onClick={uploadPdf}>{mgrBusy ? '上传中…' : '上传并替换首页 PDF'}</button>
             <div className="mgr-note">上传后首页班表立即生效；「我的岗位」仍按周更新，换完请把 PDF 同步发管理员一份。</div>
+            {session.username === 'qiqi' && (<>
             <div className="mgr-sub">日报导入（故障记录）</div>
             <div className="mgr-note">粘贴助手整理好的日报数据后导入；已有记录不会被覆盖。</div>
             <textarea className="mine-input mgr-import" rows={4} value={impText} placeholder="在此粘贴日报数据" onChange={e => setImpText(e.target.value)} />
             <button type="button" className="mine-primary" disabled={mgrBusy || !impText.trim()} onClick={doImport}>{mgrBusy ? '导入中…' : '导入日报'}</button>
             {impResult && <div className="mgr-note">{impResult}</div>}
+            </>)}
           </div>
         </>
       )}
