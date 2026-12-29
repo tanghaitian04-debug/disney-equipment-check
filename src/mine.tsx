@@ -10,7 +10,7 @@ import { positionsForDay } from './rosterutil.mjs';
 // @ts-ignore pure import helpers with unit tests
 import { parseImport, planImport, importDays } from './importlogic.mjs';
 
-const SHOW_OPTIONS = ['待定', '（一场）20:00', '（一场）20:30', '（一场）21:15', '（两场）20:00 21:15', '（两场 NYE）20:00 21:15'];
+const SHOW_OPTIONS = ['待定', '（一场）20:00', '（一场）20:30', '（一场）21:15', '（两场）20:00 21:15'];
 
 type Session = { token: string; username: string; name: string; mustChange: boolean; role?: string; avatar?: string | null; joinDate?: string | null };
 
