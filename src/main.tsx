@@ -53,6 +53,7 @@ const I = {
   wrench: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a4.2 4.2 0 0 1 5.9-4L17.8 5l1.6 1.6 2.8-2.8a4.2 4.2 0 0 1-5.6 5.3L9 16.7a2.1 2.1 0 1 1-3-3l2.6-2.6a4.2 4.2 0 0 1 6.1-4.8z" /></svg>,
   me: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" /></svg>,
   alert: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.6" /><path d="M12 7.6V13" /><circle cx="12" cy="16.4" r="0.4" fill="currentColor" /></svg>,
+  data: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M21 20H3" /></svg>,
   crowd: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.4" r="3.1" /><path d="M3.4 19.2c.9-2.9 2.9-4.4 5.6-4.4s4.7 1.5 5.6 4.4" /><circle cx="17.2" cy="9.6" r="2.5" /><path d="M16.9 14.9c1.9.3 3.2 1.6 3.9 4.3" /></svg>,
   bell: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></svg>,
   cal: <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>,
@@ -243,10 +244,9 @@ function App() {
 
   const tabs = [
     { id: 'home', label: '首页', icon: I.home },
-    { id: 'wind', label: '风速', icon: I.wind },
     { id: 'device', label: '设备', icon: I.wrench },
     { id: 'overview', label: '故障全览', icon: I.alert },
-    { id: 'crowd', label: '客流', icon: I.crowd },
+    { id: 'data', label: '数据', icon: I.data },
     { id: 'notice', label: '通知', icon: I.bell },
     { id: 'mine', label: '我的', icon: I.me },
   ];
@@ -353,34 +353,6 @@ function App() {
           </>
         )}
 
-        {tab === 'wind' && (
-          <>
-            <div className="sect-title">风速</div>
-            <a className="wind-open" href="http://123.60.26.100:4050/disneywind/" target="_blank" rel="noreferrer">
-              <span className="wind-open-ic">{I.wind}</span>
-              <span className="wind-open-main">
-                <span className="wind-open-title">打开风速平台</span>
-                <span className="wind-open-url">123.60.26.100:4050/disneywind</span>
-              </span>
-              <span className="wind-open-arrow">›</span>
-            </a>
-            <div className="wind-cred">
-              <button type="button" className="wind-cred-row" onClick={() => copyText('abc', '账户已复制')}>
-                <span className="wind-cred-cap">账户</span>
-                <span className="wind-cred-val">abc</span>
-                <span className="wind-cred-copy">点按复制</span>
-              </button>
-              <button type="button" className="wind-cred-row" onClick={() => copyText('123', '密码已复制')}>
-                <span className="wind-cred-cap">密码</span>
-                <span className="wind-cred-val">123</span>
-                <span className="wind-cred-copy">点按复制</span>
-              </button>
-            </div>
-            <p className="wind-note">点上面的框跳转到风速平台，再用下面的账户、密码登录（点任意一行就能复制）。</p>
-            <WeatherPanel />
-          </>
-        )}
-
         {tab === 'device' && (
           <>
             <div className="backbar">
@@ -405,10 +377,12 @@ function App() {
           </div>
         ))}
 
-        {tab === 'crowd' && (
+        {tab === 'data' && (
           <>
             <div className="sect-title">乐园客流</div>
             <CrowdPanel />
+            <div className="sect-title">天气</div>
+            <WeatherPanel />
           </>
         )}
 

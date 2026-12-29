@@ -359,9 +359,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
       <button className="ov-copy" onClick={copyReport}>一键复制报告</button>
       <button className="ov-imgbtn" onClick={genImage} disabled={imgBusy}>{imgBusy ? '生成中…' : '一键生成图片'}</button>
       <button className="ov-csv" onClick={exportCsv}>导出全部历史 CSV</button>
-      <p className="ov-note">{isToday
-        ? '「昨日故障」是昨天有故障、今天没再勾选的设备，只显示一天；今天仍故障的在上面红色「今日故障」里。'
-        : '历史日期只能查看，不能在这里修改；要处理今天的故障，请去「设备」页。'}</p>
+      {isToday && <p className="ov-note">「昨日故障」是昨天有故障、今天没再勾选的设备，只显示一天；今天仍故障的在上面红色「今日故障」里。</p>}
       {imgUrl && (
         <div className="ov-imgmask" onClick={() => setImgUrl('')}>
           <div className="ov-imgbox" onClick={e => e.stopPropagation()}>
