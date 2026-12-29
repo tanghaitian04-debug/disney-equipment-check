@@ -10,6 +10,8 @@ import { positionsForDay } from './rosterutil.mjs';
 // @ts-ignore pure import helpers with unit tests
 import { parseImport, planImport, importDays } from './importlogic.mjs';
 
+const SHOW_OPTIONS = ['待定', '（一场）20:00', '（一场）20:30', '（一场）21:15', '（两场）20:00 21:15', '（两场 NYE）20:00 21:15'];
+
 type Session = { token: string; username: string; name: string; mustChange: boolean; role?: string; avatar?: string | null; joinDate?: string | null };
 
 const AVATAR_PREFIX = 'toolbox-avatar-v1:';
@@ -389,11 +391,14 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
             {mgrRows.map((r: any, i: number) => (
               <div key={i} className="mgr-row">
                 <input type="date" className="mine-input mgr-date" value={r.date} onChange={e => setMgrRows(mgrRows.map((x: any, j: number) => j === i ? { ...x, date: e.target.value } : x))} />
-                <input className="mine-input" value={r.text} placeholder="（两场）20:00 21:15" onChange={e => setMgrRows(mgrRows.map((x: any, j: number) => j === i ? { ...x, text: e.target.value } : x))} />
+                <select className="mine-input" value={SHOW_OPTIONS.includes(r.text) ? r.text : ''} onChange={e => setMgrRows(mgrRows.map((x: any, j: number) => j === i ? { ...x, text: e.target.value } : x))}>
+                  {!SHOW_OPTIONS.includes(r.text) && <option value="">{r.text || '选场次'}</option>}
+                  {SHOW_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                </select>
                 <button type="button" className="mgr-del" onClick={() => setMgrRows(mgrRows.filter((_: any, j: number) => j !== i))}>✕</button>
               </div>
             ))}
-            <button type="button" className="mine-reload" onClick={() => setMgrRows([...mgrRows, { date: '', text: '' }])}>＋ 添加一天</button>
+            <button type="button" className="mine-reload" onClick={() => setMgrRows([...mgrRows, { date: '', text: '（一场）20:30' }])}>＋ 添加一天</button>
             <button type="button" className="mine-primary" disabled={mgrBusy} onClick={saveShows}>{mgrBusy ? '保存中…' : '保存场次'}</button>
             <div className="mgr-sub">更换首页班表 PDF</div>
             <div className="mgr-note">{pdfMeta && pdfMeta.hasPdf ? `当前 PDF：${pdfMeta.label || '班表'}（${pdfMeta.updatedBy || ''} 上传）` : '当前使用网站内置 PDF，尚未上传过。'}</div>
