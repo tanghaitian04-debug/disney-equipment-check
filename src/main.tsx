@@ -9,6 +9,7 @@ import { WeatherPanel } from './weather';
 import { CrowdPanel } from './crowd';
 // @ts-ignore plain ESM logic with unit tests
 import { loadSession, apiGetShows, apiGetRosterMeta, apiGetRosterPdf } from './cloud.mjs';
+import { buildCalendar } from './showcal.mjs';
 import './style.css';
 // @ts-ignore hand-maintained weekly show announcements
 import { SHOWS } from './showdata.mjs';
@@ -235,16 +236,17 @@ function App() {
             </div>
             <div className="showbox">
               <span className="showbox-tag">演出场次</span>
-              {shows.map((sh: any) => {
-                const a = sh.date.split('-').map(Number);
-                return (
-                  <div key={sh.date} className={'showline' + (sh.date === today.key ? ' today' : '')}>
-                    <span className="showline-date">{`${a[1]}月${a[2]}日`}</span>
-                    <span className="showline-txt">{sh.text}</span>
-                    {sh.date === today.key && <span className="mypost-today">今天</span>}
+              <div className="cal-head">{['一', '二', '三', '四', '五', '六', '日'].map(d => <span key={d}>{d}</span>)}</div>
+              <div className="cal-grid">
+                {buildCalendar(shows, today.key).map((c: any) => (
+                  <div key={c.key} className={'cal-cell' + (c.blank ? ' blank' : '') + (c.today ? ' today' : '') + (c.past ? ' past' : '')}>
+                    {!c.blank && <>
+                      <span className="cal-day">{c.showMonth ? `${c.month}月` : ''}{c.day}</span>
+                      <span className="cal-txt">{c.text}</span>
+                    </>}
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
             {rosterMeta && rosterMeta.hasPdf ? (
               <button type="button" className="rostercard" onClick={openCloudPdf}>

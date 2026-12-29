@@ -78,13 +78,13 @@ test('report text follows the V2.1 format with faults and recovered sections', (
     [roof.uid]: { name: roof.name, path: 'x', reason: '不受控', time: '2026-11-15T06:37:00.000Z' },
   };
   const txt = reportText('2026-11-15', store);
-  assert.ok(txt.startsWith('设备检查结果\n\n检查日期：2026年11月15日\n\n当前故障：1台\n\n已恢复：1台'));
+  assert.ok(txt.startsWith('设备检查结果\n\n检查日期：2026年11月15日\n\n当前故障：1台\n\n昨日故障：1台'));
   assert.ok(txt.includes('【当前故障】\n\n灯光 / 花园屋顶-580 Beam / Roof 2（小飞象/提摩太小吃） / 7010\n\n故障原因：不受控'));
-  assert.ok(txt.includes('【已恢复】\n\n灯光 / 花园屋顶-580 Beam / Roof 1（219A） / 7001\n\n状态：已恢复\n\n上一检查日故障：不亮'));
+  assert.ok(txt.includes('【昨日故障】\n\n灯光 / 花园屋顶-580 Beam / Roof 1（219A） / 7001\n\n状态：昨日故障\n\n上一检查日故障：不亮'));
   assert.ok(txt.endsWith('——检查结束——'));
   const empty = reportText('2026-11-15', emptyStore());
   assert.ok(empty.includes('当前故障：0台'));
-  assert.ok(empty.includes('已恢复：0台'));
+  assert.ok(empty.includes('昨日故障：0台'));
 });
 
 test('planCopyYesterday copies all of yesterday, skips devices already recorded today', async () => {

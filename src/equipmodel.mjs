@@ -159,17 +159,17 @@ export function reportText(day, store) {
     '设备检查结果', '',
     `检查日期：${dateCN(day)}`, '',
     `当前故障：${faults.length}台`, '',
-    `已恢复：${recov.length}台`, '',
+    `昨日故障：${recov.length}台`, '',
     '【当前故障】', '',
   ];
   if (!faults.length) lines.push('无', '');
   for (const d of faults) {
     lines.push(fullSegments(d).join(' / '), '', `故障原因：${recs[d.uid].reason}`, '');
   }
-  lines.push('【已恢复】', '');
+  lines.push('【昨日故障】', '');
   if (!recov.length) lines.push('无', '');
   for (const { d, prevReason } of recov) {
-    lines.push(fullSegments(d).join(' / '), '', '状态：已恢复', '', `上一检查日故障：${prevReason}`, '');
+    lines.push(fullSegments(d).join(' / '), '', '状态：昨日故障', '', `上一检查日故障：${prevReason}`, '');
   }
   lines.push('——检查结束——');
   return lines.join('\n');

@@ -111,7 +111,7 @@ function drawReportImage(data: ImgData): string {
     return x + w + 20;
   };
   let px = pill(PAD, `当前故障 ${data.faultCount} 台`, '#3A1E22', '#FF8A7A');
-  px = pill(px, `已恢复 ${data.recovCount} 台`, '#14301F', '#6FD3A7');
+  px = pill(px, `昨日故障 ${data.recovCount} 台`, '#3A2E10', '#F5C542');
   y += 84 + 30;
   const section = (label: string) => {
     ctx.fillStyle = GOLD; ctx.fillRect(PAD, y + 6, 8, 46);
@@ -136,7 +136,7 @@ function drawReportImage(data: ImgData): string {
     y += 14;
   }
   y += 30;
-  section('【已恢复】');
+  section('【昨日故障】');
   if (!rItems.length) { ctx.fillStyle = DIM; ctx.font = `32px ${IMG_FONT}`; ctx.fillText('无', PAD, y); y += 56; }
   for (const it of rItems) {
     ctx.beginPath(); ctx.arc(PAD + 15, y + 23, 9, 0, Math.PI * 2); ctx.fillStyle = '#4CC38A'; ctx.fill();
@@ -227,7 +227,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
   };
 
   const faultBlocks = useMemo(() => groupBlocks(faults.map(d => ({ d, text: recs[d.uid].reason, time: recs[d.uid].time, bad: true, reporter: recs[d.uid].reporter }))), [faults, recs]);
-  const recovBlocks = useMemo(() => groupBlocks(recov.map(({ d, prevReason }) => ({ d, text: `已恢复（昨日：${prevReason}）`, bad: false }))), [recov]);
+  const recovBlocks = useMemo(() => groupBlocks(recov.map(({ d, prevReason }) => ({ d, text: `昨日故障：${prevReason}`, bad: false }))), [recov]);
 
   const pickDay = (v: string) => {
     if (!v) return;
@@ -258,7 +258,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
       })),
       recovItems: recov.map(({ d, prevReason }) => ({
         name: shortName(d),
-        meta: `${[d.cat, d.group, d.sub].filter(Boolean).join(' · ')} · 状态：已恢复 · 上一检查日故障：${prevReason}`,
+        meta: `${[d.cat, d.group, d.sub].filter(Boolean).join(' · ')} · 状态：昨日故障 · 上一检查日故障：${prevReason}`,
       })),
     };
     setImgBusy(true);
@@ -310,13 +310,13 @@ export function OverviewApp({ session }: { session: Session | null }) {
         <span className="ov-datebig">{dateCN(selDay)}</span>
         {isToday && <span className="ov-todaychip">当前检查日</span>}
       </div>
-      <div className="ov-stats">{`故障 ${faults.length} 台 · 已恢复 ${recov.length} 台 · 设备总数 ${allDevs.length}`}</div>
+      <div className="ov-stats">{`${isToday ? '今日' : '当日'}故障 ${faults.length} 台 · 昨日故障 ${recov.length} 台 · 设备总数 ${allDevs.length}`}</div>
 
       <div className="ov-card">
         <div className="ov-cardtitle">{`${dateCN(selDay)}｜设备检查结果`}</div>
-        <div className="ov-sect">{`${isToday ? '今日' : '当日'}故障：${faults.length}台`}</div>
+        <div className="ov-sect fault">{`${isToday ? '今日' : '当日'}故障：${faults.length}台`}</div>
         {faults.length ? renderBlocks(faultBlocks) : <div className="ov-none">无故障记录</div>}
-        <div className="ov-sect">{`${isToday ? '今日' : '当日'}已恢复：${recov.length}台`}</div>
+        <div className="ov-sect recov">{`昨日故障：${recov.length}台`}</div>
         {recov.length ? renderBlocks(recovBlocks) : <div className="ov-none">无</div>}
       </div>
 
@@ -325,7 +325,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
       <button className="ov-imgbtn" onClick={genImage} disabled={imgBusy}>{imgBusy ? '生成中…' : '一键生成图片'}</button>
       <button className="ov-csv" onClick={exportCsv}>导出全部历史 CSV</button>
       <p className="ov-note">{isToday
-        ? '「已恢复」是自动对比出来的：昨天有故障、今天没再勾选的设备，只在恢复后的第一个检查日显示。'
+        ? '「昨日故障」是昨天有故障、今天没再勾选的设备，只显示一天；今天仍故障的在上面红色「今日故障」里。'
         : '历史日期只能查看，不能在这里修改；要处理今天的故障，请去「设备」页。'}</p>
       {imgUrl && (
         <div className="ov-imgmask" onClick={() => setImgUrl('')}>
