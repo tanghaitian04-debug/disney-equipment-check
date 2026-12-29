@@ -82,8 +82,13 @@ function App() {
   const [rosterMeta, setRosterMeta] = useState<any>(null);
   useEffect(() => {
     if (tab !== 'home') return;
-    apiGetShows().then((list: any) => { if (Array.isArray(list) && list.length) setShowsState(list); }).catch(() => {});
-    apiGetRosterMeta().then((m: any) => setRosterMeta(m)).catch(() => {});
+    const pull = () => {
+      apiGetShows().then((list: any) => { if (Array.isArray(list) && list.length) setShowsState(list); }).catch(() => {});
+      apiGetRosterMeta().then((m: any) => setRosterMeta((prev: any) => (prev && m && prev.updatedAt === m.updatedAt && prev.label === m.label ? prev : m))).catch(() => {});
+    };
+    pull();
+    const iv = setInterval(pull, 10000);
+    return () => clearInterval(iv);
   }, [tab]);
   const [rosterPreview, setRosterPreview] = useState<string | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
