@@ -252,7 +252,7 @@ function App() {
                 {rosterPreview ? (
                   <span className="rc-imgwrap"><img src={rosterPreview} alt="本周班表预览" /></span>
                 ) : (
-                  <span className="rc-hint">{previewBusy ? '正在生成班表预览…' : `经理 ${rosterMeta.updatedBy || ''} 上传 · 点开可看完整班表（PDF）`}</span>
+                  <span className="rc-hint">{previewBusy ? '正在生成班表预览…' : '点开可看完整班表（PDF）'}</span>
                 )}
               </button>
             ) : (

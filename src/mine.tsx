@@ -78,6 +78,12 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
   const [pdfB64, setPdfB64] = useState('');
   const [mgrBusy, setMgrBusy] = useState(false);
   const [impText, setImpText] = useState('');
+  const [showPw, setShowPw] = useState<Record<string, boolean>>({});
+  const eyeBtn = (k: string) => (
+    <button type="button" className={'pw-eye' + (showPw[k] ? ' on' : '')} aria-label={showPw[k] ? '隐藏密码' : '显示密码'} onClick={() => setShowPw({ ...showPw, [k]: !showPw[k] })}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{showPw[k] && <path d="M4 20L20 4" />}</svg>
+    </button>
+  );
   const [impResult, setImpResult] = useState('');
   useEffect(() => {
     if (!isManager) return;
@@ -293,7 +299,7 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
             {MANAGER_ACCOUNTS.map((a: any) => <option key={a.username} value={a.username}>{a.name}</option>)}
           </select>
           <label className="mine-cap">密码</label>
-          <input className="mine-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="请输入密码" autoComplete="current-password" onKeyDown={e => { if (e.key === 'Enter') doLogin(); }} />
+          <span className="pw-wrap"><input className="mine-input" type={showPw['login'] ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="请输入密码" autoComplete="current-password" onKeyDown={e => { if (e.key === 'Enter') doLogin(); }} />{eyeBtn('login')}</span>
           {loginErr && <div className="mine-err">{loginErr}</div>}
           <button className="mine-primary" disabled={busy} onClick={doLogin}>{busy ? '登录中…' : '登录'}</button>
           <p className="mine-note">第一次登录用初始密码 12345678，登录后建议马上改成你自己的密码。排班功能不用登录也能用。</p>
@@ -412,11 +418,11 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
       ) : (
       <div className="mine-form">
         <label className="mine-cap">原密码</label>
-        <input className="mine-input" type="password" value={oldPw} onChange={e => setOldPw(e.target.value)} autoComplete="current-password" />
+        <span className="pw-wrap"><input className="mine-input" type={showPw['old'] ? 'text' : 'password'} value={oldPw} onChange={e => setOldPw(e.target.value)} autoComplete="current-password" />{eyeBtn('old')}</span>
         <label className="mine-cap">新密码（至少 6 位）</label>
-        <input className="mine-input" type="password" value={newPw} onChange={e => setNewPw(e.target.value)} autoComplete="new-password" />
+        <span className="pw-wrap"><input className="mine-input" type={showPw['new'] ? 'text' : 'password'} value={newPw} onChange={e => setNewPw(e.target.value)} autoComplete="new-password" />{eyeBtn('new')}</span>
         <label className="mine-cap">再输一次新密码</label>
-        <input className="mine-input" type="password" value={newPw2} onChange={e => setNewPw2(e.target.value)} autoComplete="new-password" onKeyDown={e => { if (e.key === 'Enter') doChangePw(); }} />
+        <span className="pw-wrap"><input className="mine-input" type={showPw['new2'] ? 'text' : 'password'} value={newPw2} onChange={e => setNewPw2(e.target.value)} autoComplete="new-password" onKeyDown={e => { if (e.key === 'Enter') doChangePw(); }} />{eyeBtn('new2')}</span>
         {pwErr && <div className="mine-err">{pwErr}</div>}
         {pwOk && <div className="mine-ok">{pwOk}</div>}
         <button className="mine-primary ghost" disabled={busy} onClick={doChangePw}>{busy ? '提交中…' : '确认修改密码'}</button>
