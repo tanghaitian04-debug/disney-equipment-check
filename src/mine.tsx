@@ -405,7 +405,6 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
             <input className="mine-input" value={pdfLabel} placeholder="标注，如：11月22日 – 11月28日" onChange={e => setPdfLabel(e.target.value)} />
             <input type="file" accept="application/pdf" className="mgr-file" onChange={pickPdf} />
             <button type="button" className="mine-primary" disabled={mgrBusy || !pdfB64} onClick={uploadPdf}>{mgrBusy ? '上传中…' : '上传并替换首页 PDF'}</button>
-            <div className="mgr-note">上传后首页班表立即生效；「我的岗位」仍按周更新，换完请把 PDF 同步发管理员一份。</div>
             {session.username === 'qiqi' && (<>
             <div className="mgr-sub">日报导入（故障记录）</div>
             <div className="mgr-note">粘贴助手整理好的日报数据后导入；已有记录不会被覆盖。</div>
