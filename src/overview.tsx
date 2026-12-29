@@ -58,7 +58,7 @@ function beijingNowLabel(): string {
 type ImgData = {
   dateLabel: string; genTime: string;
   band: { label: string; text: string } | null;
-  faultCount: number; recovCount: number;
+  faultCount: number; recovCount: number; showRecov?: boolean;
   faultGroups: { title: string; items: { name: string; meta: string }[] }[];
   recovItems: { name: string; meta: string }[];
 };
@@ -111,7 +111,7 @@ function drawReportImage(data: ImgData): string {
     return x + w + 20;
   };
   let px = pill(PAD, `当前故障 ${data.faultCount} 台`, '#3A1E22', '#FF8A7A');
-  px = pill(px, `昨日故障 ${data.recovCount} 台`, '#3A2E10', '#F5C542');
+  if (data.showRecov !== false) px = pill(px, `昨日故障 ${data.recovCount} 台`, '#3A2E10', '#F5C542');
   y += 84 + 30;
   const section = (label: string) => {
     ctx.fillStyle = GOLD; ctx.fillRect(PAD, y + 6, 8, 46);
@@ -135,6 +135,7 @@ function drawReportImage(data: ImgData): string {
     }
     y += 14;
   }
+  if (data.showRecov !== false) {
   y += 30;
   section('【昨日故障】');
   if (!rItems.length) { ctx.fillStyle = DIM; ctx.font = `32px ${IMG_FONT}`; ctx.fillText('无', PAD, y); y += 56; }
@@ -145,7 +146,8 @@ function drawReportImage(data: ImgData): string {
     it.metaLines.forEach((ln, i) => ctx.fillText(ln, PAD + 44, y + 46 + i * 36));
     y += recH + (it.metaLines.length > 1 ? 36 : 0);
   }
-  y += 40;
+    }
+y += 40;
   ctx.fillStyle = '#1E345C'; ctx.fillRect(PAD, y, CW, 2); y += 18;
   ctx.fillStyle = DIM; ctx.font = `30px ${IMG_FONT}`;
   const ft = '—— 检查结束 ——';
@@ -219,7 +221,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
 
   const recs = dayRecords(store, selDay) as Record<string, Rec>;
   const faults = useMemo(() => allDevs.filter(d => recs[d.uid]), [recs]);
-  const recov = useMemo(() => recoveredFor(store, selDay) as { d: Dev; prevReason: string }[], [store, selDay]);
+  const recov = useMemo(() => (selDay === currentDay ? recoveredFor(store, selDay) : []) as { d: Dev; prevReason: string }[], [store, selDay, currentDay]);
   const isToday = selDay === currentDay;
 
   // One-tap "copy yesterday" (same action as on the device page): pull today +
@@ -265,7 +267,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
   const copyReport = async () => {
     const ok = await forceSync();
     if (!ok) notify('未能同步到云端，报告可能不是最新');
-    const text = reportText(selDay, store);
+    const text = reportText(selDay, store, isToday);
     try { await navigator.clipboard.writeText(text); notify('报告已复制，去微信群粘贴发送就行'); }
     catch {
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
@@ -283,6 +285,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
       band: entry ? { label: isToday ? '今日场次' : '当日场次', text: entry.text } : null,
       faultCount: faults.length,
       recovCount: recov.length,
+      showRecov: isToday,
       faultGroups: faultBlocks.map(b => ({
         title: b.title,
         items: b.items.map(it => ({ name: shortName(it.d), meta: `故障原因：${it.text}${it.time ? ' · ' + fmtClock(it.time) : ''}${it.reporter ? ' · 记录人：' + it.reporter : ''}` })),
@@ -341,14 +344,14 @@ export function OverviewApp({ session }: { session: Session | null }) {
         <span className="ov-datebig">{dateCN(selDay)}</span>
         {isToday && <span className="ov-todaychip">当前检查日</span>}
       </div>
-      <div className="ov-stats">{`${isToday ? '今日' : '当日'}故障 ${faults.length} 台 · 昨日故障 ${recov.length} 台 · 设备总数 ${allDevs.length}`}</div>
+      <div className="ov-stats">{isToday ? `今日故障 ${faults.length} 台 · 昨日故障 ${recov.length} 台 · 设备总数 ${allDevs.length}` : `当日故障 ${faults.length} 台 · 设备总数 ${allDevs.length}`}</div>
       <div className={'sync-row ' + (syncOk ? 'ok' : 'bad')}><span className="sync-dot" /><span>{syncText}</span></div>
 
       <div className="ov-card">
         <div className="ov-cardtitle">{`${dateCN(selDay)}｜设备检查结果`}</div>
         <div className="ov-sect fault">{`${isToday ? '今日' : '当日'}故障：${faults.length}台`}</div>
         {faults.length ? renderBlocks(faultBlocks) : <div className="ov-none">无故障记录</div>}
-        <div className="ov-sect recov">{`昨日故障：${recov.length}台`}</div>
+        {isToday && <div className="ov-sect recov">{`昨日故障：${recov.length}台`}</div>}
         {recov.length ? renderBlocks(recovBlocks) : <div className="ov-none">无</div>}
       </div>
 

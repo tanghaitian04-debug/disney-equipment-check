@@ -151,23 +151,25 @@ export function reportSegments(d) {
 
 export function fullSegments(d) { return [d.cat, ...reportSegments(d)]; }
 
-export function reportText(day, store) {
+export function reportText(day, store, includeRecov) {
   const recs = dayRecords(store, day);
   const faults = DEVICES.filter(d => recs[d.uid]);
-  const recov = recoveredFor(store, day);
+  const recov = includeRecov === false ? [] : recoveredFor(store, day);
   const lines = [
     '设备检查结果', '',
     `检查日期：${dateCN(day)}`, '',
     `当前故障：${faults.length}台`, '',
-    `昨日故障：${recov.length}台`, '',
-    '【当前故障】', '',
   ];
+  if (includeRecov !== false) lines.push(`昨日故障：${recov.length}台`, '');
+  lines.push('【当前故障】', '');
   if (!faults.length) lines.push('无', '');
   for (const d of faults) {
     lines.push(fullSegments(d).join(' / '), '', `故障原因：${recs[d.uid].reason}`, '');
   }
-  lines.push('【昨日故障】', '');
-  if (!recov.length) lines.push('无', '');
+  if (includeRecov !== false) {
+    lines.push('【昨日故障】', '');
+    if (!recov.length) lines.push('无', '');
+  }
   for (const { d, prevReason } of recov) {
     lines.push(fullSegments(d).join(' / '), '', '状态：昨日故障', '', `上一检查日故障：${prevReason}`, '');
   }
