@@ -8,7 +8,10 @@ import { MineApp } from './mine';
 import { WeatherPanel } from './weather';
 import { CrowdPanel } from './crowd';
 // @ts-ignore plain ESM logic with unit tests
-import { loadSession, apiGetShows, apiGetRosterMeta, apiGetRosterPdf } from './cloud.mjs';
+import { loadSession, apiGetShows, apiGetRosterMeta, apiGetRosterPdf, apiGetRosterData, apiListNotices } from './cloud.mjs';
+import { NoticeApp } from './notice';
+import { buildDayText } from './todaytext.mjs';
+import { ROSTER } from './rosterdata.mjs';
 import { buildCalendar } from './showcal.mjs';
 import './style.css';
 // @ts-ignore hand-maintained weekly show announcements
@@ -51,11 +54,14 @@ const I = {
   me: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" /></svg>,
   alert: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.6" /><path d="M12 7.6V13" /><circle cx="12" cy="16.4" r="0.4" fill="currentColor" /></svg>,
   crowd: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.4" r="3.1" /><path d="M3.4 19.2c.9-2.9 2.9-4.4 5.6-4.4s4.7 1.5 5.6 4.4" /><circle cx="17.2" cy="9.6" r="2.5" /><path d="M16.9 14.9c1.9.3 3.2 1.6 3.9 4.3" /></svg>,
+  bell: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></svg>,
   cal: <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>,
 };
 
 function App() {
   const [tab, setTab] = useState('home');
+  const [manualOpen, setManualOpen] = useState(false);
+  const [noticeBadge, setNoticeBadge] = useState(0);
   const [today] = useState(dateLabel);
   const [assign, setAssign] = useState<Record<string, string>>(() => {
     try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.dateKey === dateLabel().key) return s.assign || {}; } catch {}
@@ -214,12 +220,34 @@ function App() {
     }
   };
 
+  const copyToday = async () => {
+    const roster = (await apiGetRosterData()) || ROSTER;
+    const r = buildDayText(roster, today.key);
+    if (!r.ok || !r.text) { notify('本周班表不含今天，请先更新班表'); return; }
+    try { await navigator.clipboard.writeText(r.text); notify('已复制今日岗位排班，去微信群粘贴发送就行'); }
+    catch { notify('复制失败，请重试'); }
+  };
+
+  useEffect(() => {
+    if (!session) { setNoticeBadge(0); return; }
+    let alive = true;
+    const poll = async () => {
+      const list = await apiListNotices(localStorage);
+      if (!alive || !list) return;
+      setNoticeBadge(list.filter((n: any) => !(n.acks && n.acks[session.username]) && n.author !== session.username).length);
+    };
+    poll();
+    const t = setInterval(poll, 30000);
+    return () => { alive = false; clearInterval(t); };
+  }, [session]);
+
   const tabs = [
     { id: 'home', label: '首页', icon: I.home },
     { id: 'wind', label: '风速', icon: I.wind },
     { id: 'device', label: '设备', icon: I.wrench },
     { id: 'overview', label: '故障全览', icon: I.alert },
     { id: 'crowd', label: '客流', icon: I.crowd },
+    { id: 'notice', label: '通知', icon: I.bell },
     { id: 'mine', label: '我的', icon: I.me },
   ];
 
@@ -264,6 +292,11 @@ function App() {
                 <span className="rc-hint">点开可看完整班表（PDF）</span>
               </a>
             )}
+            <div className="today-actions">
+              <button className="btn-gold today-copy" onClick={copyToday}>一键复制今日岗位排班</button>
+              <button className="btn-ghost today-manual" onClick={() => setManualOpen(!manualOpen)}>手动排版 {manualOpen ? '▾' : '›'}</button>
+            </div>
+            {manualOpen && (<>
             <div className="statusrow">
               <span id="progress">{`岗位已填 ${filled} / ${SLOTS.length} · 已安排 ${Object.keys(assign).filter(k => assign[k]).length} 人${doorCount ? ` · 大门板 ${doorCount} 人` : ''}`}</span>
               <button id="btn-clear" onClick={clearToday}>清空重选</button>
@@ -316,6 +349,7 @@ function App() {
               <button id="btn-generate" onClick={() => { doGenerate(); navigator.vibrate?.(10); }}>生成文案</button>
               <button id="btn-copy" onClick={doCopy}>复制</button>
             </div>
+            </>)}
           </>
         )}
 
@@ -378,6 +412,13 @@ function App() {
           </>
         )}
 
+        {tab === 'notice' && (
+          <>
+            <div className="sect-title">通知</div>
+            <NoticeApp session={session} notify={notify} onBadge={setNoticeBadge} />
+          </>
+        )}
+
         {tab === 'mine' && (
           <>
             <div className="sect-title">我的</div>
@@ -389,7 +430,7 @@ function App() {
       <div className="bottomstack">
         <nav className="tabbar-main">
           {tabs.map(t => (
-            <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); document.getElementById('shell')?.scrollTo(0, 0); }}>{t.icon}<span>{t.label}</span></button>
+            <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); document.getElementById('shell')?.scrollTo(0, 0); }}><span className="tab-ic">{t.icon}{t.id === 'notice' && noticeBadge > 0 && <span className="badge">{noticeBadge > 99 ? '99+' : noticeBadge}</span>}</span><span>{t.label}</span></button>
           ))}
         </nav>
       </div>

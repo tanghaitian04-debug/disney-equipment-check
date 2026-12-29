@@ -687,3 +687,39 @@ button.rostercard{font:inherit;text-align:left;width:100%;cursor:pointer}
 .cal-day{display:block;font-size:13px;font-weight:800}
 .cal-cell.today .cal-day{color:var(--gold)}
 .cal-txt{display:block;font-size:10px;line-height:1.45;color:var(--txt-2);white-space:pre-line;margin-top:2px}
+.btn-gold{background:linear-gradient(180deg,#f0d08a,#e0b95e);color:#231a05;border:none;border-radius:14px;min-height:46px;font-size:15px;font-weight:800;cursor:pointer;padding:0 18px}
+.btn-gold:disabled{opacity:.45}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--txt);border:1px solid rgba(255,255,255,.22);border-radius:14px;min-height:46px;font-size:15px;font-weight:700;cursor:pointer;padding:0 18px}
+.today-actions{display:flex;gap:10px;margin-top:14px}
+.today-copy{flex:1.6;min-width:0}
+.today-manual{flex:1;min-width:0}
+.tab-ic{position:relative;display:inline-flex}
+.badge{position:absolute;top:-7px;right:-14px;min-width:17px;height:17px;line-height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#f04438;color:#fff;font-size:10px;font-weight:700;text-align:center}
+.postcard{padding:14px}
+.post-input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;font-size:15px;line-height:1.6;color:var(--txt);resize:vertical}
+.post-btn{width:100%;margin-top:10px}
+.empty{text-align:center;color:var(--txt-3);font-size:14px;padding:40px 0}
+.notice{padding:15px;margin-top:12px}
+.n-head{display:flex;align-items:center;gap:9px}
+.n-author{font-size:15px;font-weight:800;color:var(--gold)}
+.n-time{font-size:12px;color:var(--txt-3)}
+.n-del{margin-left:auto;background:none;border:none;color:var(--txt-3);font-size:12px;cursor:pointer}
+.n-text{font-size:16px;line-height:1.65;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.n-status{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px}
+.chip.recv{background:rgba(76,195,138,.14);color:#8fe3ae;border:1px solid rgba(76,195,138,.45)}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:#2ee06f;box-shadow:0 0 6px rgba(46,224,111,.9)}
+.chip.done{background:rgba(46,224,111,.22);color:#b8ffd2;border:1px solid rgba(46,224,111,.8);font-weight:700}
+.chip .check{width:17px;height:17px;line-height:17px;text-align:center;border-radius:50%;background:#2ee06f;color:#062b16;font-size:12px;font-weight:900}
+.n-replies{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:9px}
+.reply{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.r-name{flex:none;font-size:14px;font-weight:700;color:var(--gold)}
+.r-text{flex:1;min-width:0;font-size:14px;line-height:1.55;word-break:break-word}
+.r-time{flex:none;font-size:11px;color:var(--txt-3)}
+.n-actions{display:flex;gap:9px;margin-top:14px}
+.act{flex:1;min-width:0;height:44px;border-radius:12px;font-size:15px;font-weight:700;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.act.on-recv{background:rgba(76,195,138,.2);border-color:#2ee06f;color:#8fe3ae}
+.act.on-done{background:#2ee06f;border-color:#2ee06f;color:#062b16}
+.replybox{display:flex;gap:9px;margin-top:10px;align-items:center}
+.reply-input{flex:1;min-width:0}
+.reply-send{flex:none;width:84px}

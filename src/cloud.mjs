@@ -221,6 +221,31 @@ export async function apiGetShows() {
 export async function apiSetShows(storage, entries) {
   return authedApi(storage)({ action: 'setShows', entries });
 }
+export async function apiGetRosterData() {
+  try {
+    const r = await callApi({ action: 'getRosterData' });
+    return r && r.ok && r.roster && Array.isArray(r.roster.week) && r.roster.people ? r.roster : null;
+  } catch { return null; }
+}
+// 通知 (team notices): backend actions land with function v12.
+export async function apiListNotices(storage) {
+  try {
+    const r = await authedApi(storage)({ action: 'listNotices' });
+    return r && r.ok && Array.isArray(r.notices) ? r.notices : null;
+  } catch { return null; }
+}
+export async function apiPostNotice(storage, text) {
+  return authedApi(storage)({ action: 'postNotice', text });
+}
+export async function apiAckNotice(storage, id, state) {
+  return authedApi(storage)({ action: 'ackNotice', id, state });
+}
+export async function apiReplyNotice(storage, id, text) {
+  return authedApi(storage)({ action: 'replyNotice', id, text });
+}
+export async function apiDeleteNotice(storage, id) {
+  return authedApi(storage)({ action: 'deleteNotice', id });
+}
 export async function apiGetRosterMeta() {
   try { const r = await callApi({ action: 'getRosterMeta' }); return r && r.ok ? r : null; }
   catch { return null; }
