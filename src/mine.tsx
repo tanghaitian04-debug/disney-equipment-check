@@ -7,6 +7,8 @@ import { SHOWS } from './showdata.mjs';
 import { ROSTER } from './rosterdata.mjs';
 // @ts-ignore pure roster helpers with unit tests
 import { positionsForDay } from './rosterutil.mjs';
+// @ts-ignore pure import helpers with unit tests
+import { parseImport, planImport, importDays } from './importlogic.mjs';
 
 type Session = { token: string; username: string; name: string; mustChange: boolean; role?: string; avatar?: string | null; joinDate?: string | null };
 
@@ -75,6 +77,8 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
   const [pdfLabel, setPdfLabel] = useState('');
   const [pdfB64, setPdfB64] = useState('');
   const [mgrBusy, setMgrBusy] = useState(false);
+  const [impText, setImpText] = useState('');
+  const [impResult, setImpResult] = useState('');
   useEffect(() => {
     if (!isManager) return;
     apiGetShows().then((list: any) => setMgrRows(Array.isArray(list) && list.length ? list : SHOWS)).catch(() => setMgrRows(SHOWS));
@@ -104,6 +108,34 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
       setPdfMeta(await apiGetRosterMeta());
       notify('首页班表 PDF 已更新');
     } catch (e: any) { notify(errText(e)); }
+    setMgrBusy(false);
+  };
+
+  // 日报导入: paste compact tuples prepared by the assistant; existing
+  // day+uid records are skipped, never overwritten.
+  const doImport = async () => {
+    const { records, errors } = parseImport(impText);
+    if (errors.length) { setImpResult('导入取消：' + errors.slice(0, 3).join('；')); return; }
+    if (!records.length) { setImpResult('没有可导入的记录'); return; }
+    setMgrBusy(true);
+    setImpResult('导入中…');
+    try {
+      const api = authedApi(localStorage);
+      const days = importDays(records);
+      const before = await api({ action: 'list', days });
+      const { toWrite, skipped } = planImport(records, before.days || {});
+      let ok = 0; const failed = [];
+      for (const r of toWrite) {
+        try {
+          await api({ action: 'upsert', day: r.day, uid: r.uid, name: r.name, path: r.path, reason: r.reason, time: r.day + 'T13:30:00.000Z' });
+          ok++;
+        } catch (e: any) { failed.push(r.day + ' ' + r.name); }
+      }
+      const after = await api({ action: 'list', days });
+      const totals = days.map(d => `${d} 共 ${((after.days || {})[d] || []).length} 条`).join('，');
+      setImpResult(`写入 ${ok} 条，跳过已有 ${skipped.length} 条${failed.length ? '，失败 ' + failed.length + ' 条（' + failed.slice(0, 3).join('、') + '）' : ''}。${totals}`);
+      if (!failed.length) setImpText('');
+    } catch (e: any) { setImpResult('导入失败：' + errText(e)); }
     setMgrBusy(false);
   };
 
@@ -363,6 +395,11 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
             <input type="file" accept="application/pdf" className="mgr-file" onChange={pickPdf} />
             <button type="button" className="mine-primary" disabled={mgrBusy || !pdfB64} onClick={uploadPdf}>{mgrBusy ? '上传中…' : '上传并替换首页 PDF'}</button>
             <div className="mgr-note">上传后首页班表立即生效；「我的岗位」仍按周更新，换完请把 PDF 同步发管理员一份。</div>
+            <div className="mgr-sub">日报导入（故障记录）</div>
+            <div className="mgr-note">粘贴助手整理好的日报数据后导入；已有记录不会被覆盖。</div>
+            <textarea className="mine-input mgr-import" rows={4} value={impText} placeholder="在此粘贴日报数据" onChange={e => setImpText(e.target.value)} />
+            <button type="button" className="mine-primary" disabled={mgrBusy || !impText.trim()} onClick={doImport}>{mgrBusy ? '导入中…' : '导入日报'}</button>
+            {impResult && <div className="mgr-note">{impResult}</div>}
           </div>
         </>
       )}
