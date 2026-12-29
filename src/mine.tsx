@@ -398,7 +398,16 @@ export function MineApp({ session, onSession, notify }: { session: Session | nul
                 <button type="button" className="mgr-del" onClick={() => setMgrRows(mgrRows.filter((_: any, j: number) => j !== i))}>✕</button>
               </div>
             ))}
-            <button type="button" className="mine-reload" onClick={() => setMgrRows([...mgrRows, { date: '', text: '（一场）20:30' }])}>＋ 添加一天</button>
+            <button type="button" className="mine-reload" onClick={() => setMgrRows((rows: any[]) => {
+                  const last = rows[rows.length - 1];
+                  let date = '';
+                  if (last && last.date) {
+                    const d = new Date(last.date + 'T12:00:00');
+                    d.setDate(d.getDate() + 1);
+                    date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                  }
+                  return [...rows, { date, text: (last && last.text) || '（一场）20:30' }];
+                })}>＋ 添加一天</button>
             <button type="button" className="mine-primary" disabled={mgrBusy} onClick={saveShows}>{mgrBusy ? '保存中…' : '保存场次'}</button>
             <div className="mgr-sub">更换首页班表 PDF</div>
             <div className="mgr-note">{pdfMeta && pdfMeta.hasPdf ? `当前 PDF：${pdfMeta.label || '班表'}（${pdfMeta.updatedBy || ''} 上传）` : '当前使用网站内置 PDF，尚未上传过。'}</div>
