@@ -68,7 +68,7 @@ export function EquipApp({ session }: { session: Session | null }) {
       } catch { if (alive) setSyncMsg('暂时连不上云端，记录先存本机'); }
     };
     sync();
-    const iv = setInterval(sync, 60000);
+    const iv = setInterval(sync, 10000);
     const onVis = () => { if (document.visibilityState === 'visible') sync(); };
     document.addEventListener('visibilitychange', onVis);
     return () => { alive = false; clearInterval(iv); document.removeEventListener('visibilitychange', onVis); };

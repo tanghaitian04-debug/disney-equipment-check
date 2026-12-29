@@ -4,7 +4,7 @@ import { DEVICES } from './devices.mjs';
 // @ts-ignore plain ESM logic with unit tests
 import { deviceByUid, inspectionDayKey, dateCN, initStore, saveStore, dayRecords, recoveredFor, reportText, reportSegments, csvAll, fmtClock, shiftDay, planCopyYesterday } from './equipmodel.mjs';
 // @ts-ignore plain ESM logic with unit tests
-import { authedApi, pullAndMerge, apiGetShows, diffOps, pushOps } from './cloud.mjs';
+import { authedApi, pullAndMerge, apiGetShows, diffOps, pushOps, loadQueue, flushQueue } from './cloud.mjs';
 // @ts-ignore bundled fallback for the shows band on the report image
 import { SHOWS } from './showdata.mjs';
 
@@ -180,14 +180,41 @@ export function OverviewApp({ session }: { session: Session | null }) {
     return () => { clearInterval(iv); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
   }, []);
 
-  // Pull the selected day and the day before it (needed for 已恢复) from the cloud.
+  const [syncOk, setSyncOk] = useState(false);
+  const [syncText, setSyncText] = useState('未同步 · 正在连接云端');
+  const updateSync = (pullOk: boolean) => {
+    const pending = loadQueue(localStorage).length;
+    const ok = pending === 0 && pullOk;
+    setSyncOk(ok);
+    setSyncText(ok ? `已同步到全班 · ${fmtClock(new Date().toISOString())}` : (pending ? `未同步 · ${pending} 条待上传` : '未同步 · 正在连接云端'));
+    return ok;
+  };
+  const pullSel = async () => {
+    if (!api) return false;
+    try {
+      const merged = await pullAndMerge({ storage: localStorage, api, days: [selDay, shiftDay(selDay, -1)] });
+      setStore(merged as Store);
+      return updateSync(true);
+    } catch { return updateSync(false); }
+  };
+  const forceSync = async () => {
+    if (!api) return false;
+    setSyncOk(false); setSyncText('同步中…');
+    try {
+      const r = await flushQueue({ storage: localStorage, api });
+      if (!r.ok) throw new Error(r.error || 'flush failed');
+    } catch { return updateSync(false); }
+    return pullSel();
+  };
+
+  // Pull the selected day and the day before it (needed for 昨日故障) from
+  // the cloud, then keep refreshing every 10s so other phones' records show.
   useEffect(() => {
     if (!api) return;
-    let alive = true;
-    pullAndMerge({ storage: localStorage, api, days: [selDay, shiftDay(selDay, -1)] })
-      .then((merged: any) => { if (alive) setStore(merged as Store); })
-      .catch(() => {});
-    return () => { alive = false; };
+    pullSel();
+    const iv = setInterval(pullSel, 10000);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, selDay]);
 
   const recs = dayRecords(store, selDay) as Record<string, Rec>;
@@ -236,6 +263,8 @@ export function OverviewApp({ session }: { session: Session | null }) {
   };
 
   const copyReport = async () => {
+    const ok = await forceSync();
+    if (!ok) notify('未能同步到云端，报告可能不是最新');
     const text = reportText(selDay, store);
     try { await navigator.clipboard.writeText(text); notify('报告已复制，去微信群粘贴发送就行'); }
     catch {
@@ -244,7 +273,9 @@ export function OverviewApp({ session }: { session: Session | null }) {
       notify(ok ? '报告已复制，去微信群粘贴发送就行' : '复制失败，请再试一次');
     }
   };
-  const genImage = () => {
+  const genImage = async () => {
+    const ok = await forceSync();
+    if (!ok) notify('未能同步到云端，图片可能不是最新');
     const entry = showsList.find((x: any) => x.date === selDay);
     const data: ImgData = {
       dateLabel: dateCN(selDay),
@@ -311,6 +342,7 @@ export function OverviewApp({ session }: { session: Session | null }) {
         {isToday && <span className="ov-todaychip">当前检查日</span>}
       </div>
       <div className="ov-stats">{`${isToday ? '今日' : '当日'}故障 ${faults.length} 台 · 昨日故障 ${recov.length} 台 · 设备总数 ${allDevs.length}`}</div>
+      <div className={'sync-row ' + (syncOk ? 'ok' : 'bad')}><span className="sync-dot" /><span>{syncText}</span></div>
 
       <div className="ov-card">
         <div className="ov-cardtitle">{`${dateCN(selDay)}｜设备检查结果`}</div>
